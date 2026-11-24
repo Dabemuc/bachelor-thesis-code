@@ -650,3 +650,59 @@ def provenance() -> dict:
             "notebooks_geändert": [l.split(maxsplit=1)[1] for l in nbs.splitlines()],
             "plan_tag": git("rev-parse", "--short", "auswertungsplan-v1^{}"),
             "zeit": time.strftime("%Y-%m-%d %H:%M")}
+
+
+# --------------------------------------------------------------------------- Diagnose (explorativ)
+
+def _orientation(features_hwk: np.ndarray) -> tuple[float, float, float]:
+    """Wie sicher ist das Eigen-CAM-Vorzeichen? (wie ``first_pc_projection``)
+
+    Rückgabe: Korrelation Projektion ↔ Aktivierungsenergie vor der Orientierung (Vorzeichen-
+    entscheid; nahe 0 = instabil), Anteil erklärte Varianz PC1 und PC2 (PC1 ≈ PC2 = Komponente
+    kaum bestimmt).
+    """
+    h, w, k = features_hwk.shape
+    x = features_hwk.reshape(h * w, k).astype(np.float64)
+    xc = x - x.mean(axis=0, keepdims=True)
+    _u, sv, vt = np.linalg.svd(xc, full_matrices=False)
+    proj = xc @ vt[0]
+    energy = (x ** 2).sum(axis=1)
+    r = float(np.corrcoef(proj, energy)[0, 1]) if proj.std() > 0 and energy.std() > 0 else 0.0
+    ev = sv ** 2 / max((sv ** 2).sum(), 1e-12)
+    return r, float(ev[0]), float(ev[1]) if len(ev) > 1 else 0.0
+
+
+def _diagnose_block(path: str, wanted: list[str]) -> list[dict]:
+    with np.load(Path(path) / "features.npz") as z:
+        ids = z["ids"]
+        sel = [n for n, i in enumerate(ids) if i in wanted]
+        if not sel:
+            return []
+        feats = z["features"]
+    out = []
+    for n in sel:
+        r, ev1, ev2 = _orientation(feats[n])
+        out.append({"image_id": ids[n], "orient_r": r, "ev1": ev1, "ev2": ev2})
+    return out
+
+
+def eigencam_diagnose(inv: pd.DataFrame, model: str, sources: list[str], image_ids, n_jobs: int = 2) -> pd.DataFrame:
+    """Vorzeichen-Diagnose für ausgewählte Bilder und Quellen (liest die Feature-Maps erneut).
+
+    Explorativ (Auswertungsplan Abschn. 9), Notebook ``01b_eigencam_vorzeichen``.
+    """
+    wanted = set(image_ids)
+    rows = inv[(inv.model == model) & inv.source.isin(sources)]
+    jobs = [(r.source, r.path) for r in rows.itertuples()]
+    frames = []
+    if n_jobs <= 1:
+        results = [_diagnose_block(p, wanted) for _, p in jobs]
+    else:
+        with ProcessPoolExecutor(n_jobs) as ex:
+            results = list(ex.map(_diagnose_block, [p for _, p in jobs], [wanted] * len(jobs)))
+    for (source, _), res in zip(jobs, results):
+        if res:
+            f = pd.DataFrame(res)
+            f.insert(0, "source", source)
+            frames.append(f)
+    return pd.concat(frames, ignore_index=True)
