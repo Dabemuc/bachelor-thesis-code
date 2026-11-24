@@ -578,7 +578,9 @@ def compute_tables(spec: KernSpec = KernSpec(), cache: Path = CACHE_DIR, n_jobs:
                 save_table(fn(), p)
                 log(f"geschrieben {p.name}")
             out[f"{name}_{model}"] = p
-    write_manifest(cache)
+    # Nur der echte Cache schreibt das Manifest im Repo; andere Caches (Tests) ihr eigenes.
+    write_manifest(cache, MANIFEST if Path(cache).resolve() == CACHE_DIR.resolve()
+                   else Path(cache) / "tabellen_manifest.json")
     return out
 
 
