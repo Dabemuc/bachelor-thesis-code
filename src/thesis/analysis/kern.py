@@ -14,8 +14,9 @@ Alle Schritte sind wiederaufnehmbar: Vorhandene Zwischendateien werden überspru
 Festlegungen (Auswertungsplan, eingefroren 24.11.2026, Tag ``auswertungsplan-v1``):
 
 * Zielklasse für Grad-CAM und für ΔP/Logit-Ziel ist die FP32-Top-1 (Abschn. 2).
-* Eigen-CAM ohne Ausrichtung an FP32; ``eig_flip`` zeigt, ob die Ausrichtung umgedreht
-  hätte, ``*_al``-Spalten sind die ausgerichtete Sensitivitätsvariante (Abschn. 8).
+* Eigen-CAM-Vorzeichen: ``*_al``-Spalten = an FP32 ausgerichtet. Seit 24.11.2026 (Abweichung
+  nach 01b, Plan Abschn. 12) ist das die **Hauptauswertung**; die Spalten ohne ``_al`` sind die
+  Sensitivitätsvariante, Flip = ``cc < 0``.
 * Kollaps = konstante Karte (Abschn. 5). Leere Grad-CAM-Karten werden markiert
   (``grad_empty``); ob Sättigung die Ursache ist, zeigt ``sat`` (Abschn. 8).
 * Emulator: Eigen-CAM und Logits aus ``runner.infer`` (``features.npz``, ``logits.npz``),
