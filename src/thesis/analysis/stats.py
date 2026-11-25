@@ -176,3 +176,47 @@ def pigeonhole_ci(groups: list[tuple[np.ndarray, np.ndarray]], stat: Callable, l
     p = 2 * (1 - NormalDist().cdf(abs(est) / se)) if se > 0 else 0.0
     return {"wert": est, "ki_unten": est - z * se, "ki_oben": est + z * se, "niveau": level, "p": float(p),
             "se": se, "zentrum_ziehungen": float(np.nanmean(d)), "ziehungen": d}
+
+
+# --------------------------------------------------------------------------- mehrere Matrizen (TF2, FF-2, TF3)
+
+def weighted_rows(M: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Zeilenmittel einer Matrix [N, K] mit Compile-Gewichten w; NaN = fehlend."""
+    m = ~np.isnan(M)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (np.where(m, M, 0.0) @ w) / (m @ w)
+
+
+def pigeonhole_matrices(mats: list[np.ndarray], stat: Callable, level: float = 0.95,
+                        n_boot: int = N_BOOT, seed: int = SEED, compiles: bool = True) -> dict:
+    """KI = Schätzwert ± z · SE für eine Statistik über mehrere Bild × Compile-Matrizen.
+
+    Alle Matrizen [N, K] teilen Bilder und Compiles (z. B. Aktivierungsabstand und CAM-Abstand
+    desselben Compiles). Je Ziehung: Bilder und Compiles mit Zurücklegen (Pigeonhole, Owen 2007),
+    dieselben Gewichte für alle Matrizen; ``stat(list[vektor je Matrix]) -> float`` auf den
+    gewichteten Zeilenmitteln. ``compiles=False`` = nur Bilder. Wie ``pigeonhole_ci`` liefern die
+    Ziehungen nur die SE.
+    """
+    from statistics import NormalDist
+
+    rng = np.random.default_rng(seed)
+    n, k = mats[0].shape
+    ones = np.ones(k)
+    est = float(stat([weighted_rows(M, ones) for M in mats]))
+    draws = np.empty(n_boot)
+    for b in range(n_boot):
+        idx = rng.integers(0, n, n)
+        w = np.bincount(rng.integers(0, k, k), minlength=k).astype(float) if compiles else ones
+        draws[b] = stat([weighted_rows(M[idx], w) for M in mats])
+    se = float(np.nanstd(draws, ddof=1))
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    return {"wert": est, "ki_unten": est - z * se, "ki_oben": est + z * se, "niveau": level, "se": se,
+            "zentrum_ziehungen": float(np.nanmean(draws))}
+
+
+def spearman_rows(parts) -> float:
+    """Spearman-Korrelation zweier Vektoren (NaN-Paare ausgelassen)."""
+    from .metrics import spearman
+    a, b = parts
+    ok = ~np.isnan(a) & ~np.isnan(b)
+    return float(spearman(a[ok], b[ok]))

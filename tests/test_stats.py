@@ -81,3 +81,18 @@ def test_jackknife_compile_part_sees_compile_effect():
     E2 = E + rng.normal(0, 0.05, (1, E.shape[1]))
     b = jackknife_ci([(E2, S)], median_e_minus_s, n_boot=200, level=0.95)
     assert b["se_compiles"] > 3 * a["se_compiles"]
+
+
+from thesis.analysis.stats import pigeonhole_matrices, spearman_rows, weighted_rows
+
+
+def test_pigeonhole_matrices_spearman():
+    rng = np.random.default_rng(10)
+    A = rng.random((500, 5))
+    B = A + rng.normal(0, 0.1, A.shape)            # stark gekoppelt
+    r = pigeonhole_matrices([A, B], spearman_rows, n_boot=200)
+    assert r["wert"] > 0.8 and r["ki_unten"] > 0.6
+    C = rng.random((500, 5))
+    r0 = pigeonhole_matrices([A, C], spearman_rows, n_boot=200)
+    assert r0["ki_unten"] < 0 < r0["ki_oben"]
+    assert np.allclose(weighted_rows(np.array([[1.0, np.nan, 3.0]]), np.array([1.0, 1.0, 1.0])), [2.0])
