@@ -81,6 +81,11 @@ def two_stage(groups: list[tuple[np.ndarray, np.ndarray]], stat: Callable, level
     """Zweistufiges Bootstrap: je Ziehung Bilder (gemeinsam für alle Gruppen) und Compiles
     (je Gruppe getrennt) mit Zurücklegen ziehen.
 
+    ⚠️ Mit ``compiles=True`` verzerrt (gefunden 24.11.2026, Auswertungsplan Abschn. 12): Eine
+    Ziehung enthält im Mittel nur ≈ 6,5 der 10 Compiles, e und s je Bild werden verrauschter und
+    der Median verschiebt sich. Für die Compile-Unsicherheit ``jackknife_ci`` verwenden.
+    ``compiles=False`` (nur Bilder) ist unverändert gültig.
+
     ``groups`` = [(E, S), …] mit derselben Bildreihenfolge (z. B. zwei Modelle beim gepaarten
     Vergleich). ``stat(list[(e, s)]) -> float``. ``compiles=False`` = nur über Bilder.
     Rückgabe: Schätzwert, KI, Bootstrap-p (zweiseitig, H₀: Wert = 0) und alle Ziehungen.
@@ -113,3 +118,61 @@ def median_e_minus_s(parts) -> float:
 def diff_median_e(parts) -> float:
     """Modellvergleich: Median(e) Modell 1 − Median(e) Modell 2 (gleiche Bilder)."""
     return float(np.nanmedian(parts[0][0]) - np.nanmedian(parts[1][0]))
+
+
+def jackknife_ci(groups: list[tuple[np.ndarray, np.ndarray]], stat: Callable, level: float = LEVEL_MAIN,
+                 n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+    """KI aus zwei Anteilen (entschieden 24.11.2026, Auswertungsplan Abschn. 12):
+
+    * Bilder: Bootstrap über Bilder mit allen Compiles (Standardabweichung der Ziehungen),
+    * Compiles: Jackknife, je Gruppe jeden Compile einmal weglassen
+      (Var = (k−1)/k · Σ (θ₋ᵢ − θ̄)²; Efron & Tibshirani 1993, Kap. 11),
+    Gesamt-SE = √(SE²_Bilder + Σ SE²_Compiles); KI und p über die Normalverteilung.
+    Gleiche Statistik wie der Schätzwert, ohne Verkleinerung der Compile-Zahl beim Ziehen.
+    """
+    from statistics import NormalDist
+
+    nb = two_stage(groups, stat, level=level, n_boot=n_boot, seed=seed, compiles=False)
+    se_img = float(np.nanstd(nb["ziehungen"], ddof=1))
+    se_c2, jk = 0.0, []
+    for g, (E, _) in enumerate(groups):
+        k = E.shape[1]
+        vals = []
+        for i in range(k):
+            parts = []
+            for h, (Eh, Sh) in enumerate(groups):
+                w = np.ones(Eh.shape[1])
+                if h == g:
+                    w[i] = 0.0
+                parts.append(e_s(Eh, Sh, w))
+            vals.append(stat(parts))
+        vals = np.array(vals)
+        jk.append(vals)
+        se_c2 += (k - 1) / k * np.sum((vals - vals.mean()) ** 2)
+    se = float(np.sqrt(se_img ** 2 + se_c2))
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    est = nb["wert"]
+    p = 2 * (1 - NormalDist().cdf(abs(est) / se)) if se > 0 else 0.0
+    return {"wert": est, "ki_unten": est - z * se, "ki_oben": est + z * se, "niveau": level, "p": float(p),
+            "se_bilder": se_img, "se_compiles": float(np.sqrt(se_c2)), "jackknife": jk}
+
+
+def pigeonhole_ci(groups: list[tuple[np.ndarray, np.ndarray]], stat: Callable, level: float = LEVEL_MAIN,
+                  n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+    """KI = Schätzwert ± z · SE, SE aus dem Pigeonhole-Bootstrap (Bilder und Compiles getrennt mit
+    Zurücklegen; Owen 2007, Ann. Appl. Stat. 1(2), doi:10.1214/07-AOAS122).
+
+    Entschieden 24./25.11.2026 (Auswertungsplan Abschn. 12): Die Ziehungen liefern nur die Streuung,
+    nicht das Zentrum – Perzentil-Intervalle sind bei dieser nichtlinearen Statistik verschoben
+    (``two_stage``). Für Mittelwerte ist die SE nach Owen leicht konservativ.
+    """
+    from statistics import NormalDist
+
+    r = two_stage(groups, stat, level=level, n_boot=n_boot, seed=seed, compiles=True)
+    d = r["ziehungen"]
+    se = float(np.nanstd(d, ddof=1))
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    est = r["wert"]
+    p = 2 * (1 - NormalDist().cdf(abs(est) / se)) if se > 0 else 0.0
+    return {"wert": est, "ki_unten": est - z * se, "ki_oben": est + z * se, "niveau": level, "p": float(p),
+            "se": se, "zentrum_ziehungen": float(np.nanmean(d)), "ziehungen": d}

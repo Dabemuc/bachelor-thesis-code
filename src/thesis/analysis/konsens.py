@@ -79,14 +79,21 @@ def _chunk(args) -> np.ndarray:
 
 def konsens_draws(r_ref: np.ndarray, R: np.ndarray, valid: np.ndarray, n_draws: int = 200,
                   seed: int = 20261124, n_jobs: int = 2, chunk: int = 500,
-                  frac: float = TOPK_FRACTIONS[0], log=print) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Konsens-IoU je Bild: Schätzwert (alle Compiles, Gewicht 1) und ``n_draws`` Compile-Ziehungen.
+                  frac: float = TOPK_FRACTIONS[0], log=print, jackknife: bool = False
+                  ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Konsens-IoU je Bild: Schätzwert (alle Compiles, Gewicht 1) und weitere Gewichtungen.
 
-    r_ref [N, 7, 7], R [N, K, 7, 7], valid [N, K]. Rückgabe (punkt [N], ziehungen [N, B], W [B, K]).
+    ``jackknife=True``: je einen Compile weglassen (K Zeilen) – seit 24.11.2026 der Weg fürs KI.
+    Sonst ``n_draws`` Compile-Ziehungen mit Zurücklegen (⚠️ verzerrt, Konsens hängt von der Zahl
+    gemittelter Compiles ab). r_ref [N, 7, 7], R [N, K, 7, 7], valid [N, K].
+    Rückgabe (punkt [N], werte [N, B], W [B, K]).
     """
     rng = np.random.default_rng(seed)
     k = R.shape[1]
-    W = np.vstack([np.ones(k)] + [np.bincount(rng.integers(0, k, k), minlength=k) for _ in range(n_draws)]).astype(float)
+    if jackknife:
+        W = np.vstack([np.ones(k), 1.0 - np.eye(k)])
+    else:
+        W = np.vstack([np.ones(k)] + [np.bincount(rng.integers(0, k, k), minlength=k) for _ in range(n_draws)]).astype(float)
     jobs = [(r_ref[i:i + chunk], R[i:i + chunk], valid[i:i + chunk], W, frac) for i in range(0, len(r_ref), chunk)]
     t0, out = time.time(), []
     if n_jobs <= 1:
@@ -117,3 +124,22 @@ def save(path: Path, **arrays) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, **arrays)
+
+
+def konsens_jackknife_ci(punkt: np.ndarray, jk: np.ndarray, level: float = 0.95, n_boot: int = 10_000,
+                         seed: int = 20261124, stat=np.nanmedian) -> dict:
+    """KI für den Konsens-Median: Bootstrap über Bilder + Jackknife über Compiles (wie ``stats.jackknife_ci``)."""
+    from statistics import NormalDist
+
+    rng = np.random.default_rng(seed)
+    n = len(punkt)
+    est = float(stat(punkt))
+    boots = np.array([stat(punkt[rng.integers(0, n, n)]) for _ in range(n_boot)])
+    se_img = float(np.nanstd(boots, ddof=1))
+    vals = np.array([stat(jk[:, i]) for i in range(jk.shape[1])])
+    k = len(vals)
+    se_c = float(np.sqrt((k - 1) / k * np.sum((vals - vals.mean()) ** 2)))
+    se = float(np.hypot(se_img, se_c))
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    return {"wert": est, "ki_unten": est - z * se, "ki_oben": est + z * se,
+            "se_bilder": se_img, "se_compiles": se_c}

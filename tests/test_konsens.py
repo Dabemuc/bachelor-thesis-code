@@ -39,3 +39,17 @@ def test_invalid_maps_are_skipped_and_draws_shape():
     assert np.isnan(point[0]) and np.isnan(draws[0]).all()
     lo, hi = konsens_ci(draws[1:], image_draws=5)
     assert lo <= np.nanmedian(point[1:]) + 0.2 and lo <= hi
+
+
+
+def test_konsens_jackknife():
+    from thesis.analysis.konsens import konsens_jackknife_ci
+    rng = np.random.default_rng(3)
+    raw = rng.normal(size=(6, 4, 7, 7)).astype(np.float32)
+    ref = rng.normal(size=(6, 7, 7)).astype(np.float32)
+    rr = normalized(ref, *upsampled_range(ref))
+    R = np.stack([normalized(x, *upsampled_range(x)) for x in raw])
+    point, jk, W = konsens_draws(rr, R, np.ones((6, 4), bool), n_jobs=1, jackknife=True, log=lambda *_: None)
+    assert W.shape == (4, 4) and (W.sum(1) == 3).all() and jk.shape == (6, 4)
+    r = konsens_jackknife_ci(point, jk, n_boot=200)
+    assert r["ki_unten"] <= r["wert"] <= r["ki_oben"]

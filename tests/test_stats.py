@@ -61,3 +61,23 @@ def test_paired_model_comparison():
     E2, S2 = _toy_es(shift=0.1, seed=5)
     r = two_stage([(E1, S1), (E2, S2)], diff_median_e, n_boot=200, level=0.95)
     assert 0.07 < r["wert"] < 0.13 and r["ki_unten"] > 0
+
+
+from thesis.analysis.stats import jackknife_ci, pigeonhole_ci
+
+
+def test_corrected_cis_are_centered_on_estimate():
+    E, S = _toy_es(shift=0.05, seed=7)
+    for fn in (pigeonhole_ci, jackknife_ci):
+        r = fn([(E, S)], median_e_minus_s, n_boot=300, level=0.95)
+        assert np.isclose((r["ki_unten"] + r["ki_oben"]) / 2, r["wert"])
+        assert r["ki_oben"] < 0
+
+
+def test_jackknife_compile_part_sees_compile_effect():
+    rng = np.random.default_rng(8)
+    E, S = _toy_es(seed=9)
+    a = jackknife_ci([(E, S)], median_e_minus_s, n_boot=200, level=0.95)
+    E2 = E + rng.normal(0, 0.05, (1, E.shape[1]))
+    b = jackknife_ci([(E2, S)], median_e_minus_s, n_boot=200, level=0.95)
+    assert b["se_compiles"] > 3 * a["se_compiles"]
