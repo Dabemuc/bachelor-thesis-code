@@ -4,7 +4,7 @@ Code zur Bachelorarbeit von Daniel: Einfluss hardware-realer Quantisierung (Hail
 
 ## Dokumentation liegt im Obsidian-Vault, nicht hier
 
-`/Users/dbenner/Library/Mobile Documents/iCloud~md~obsidian/Documents/MainVault/01 - Knowledge/Data/Bachelorarbeit/Bachelorarbeit/`
+Der Vault liegt lokal beim Autor und ist nicht Teil dieses Repositorys.
 
 - Einstieg: `🏠 Bachelorarbeit - Home.md`. Regeln für die Dokumentation: `AGENTS.md` im Vault.
 - Hast du Zugriff auf den Vault, lies zu Beginn Home und den neuesten Eintrag in `Logbuch/`.

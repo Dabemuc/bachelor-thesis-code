@@ -14,9 +14,9 @@
 # zugriff in den letzten 5 Minuten werden ausgelassen.
 # Mac-Ziel: $env:MAC_HOST, $env:MAC_DIR. Nur ASCII: Windows PowerShell 5.1 liest UTF-8 ohne BOM als ANSI.
 #
-# Warum ein Archiv: Bis 18.11. ein scp je Ordner (dutzende Verbindungen). Danach nahm der Mac vom PC
-# keine ssh-Verbindungen mehr an (Port 22 Timeout, vom Pi weiter erreichbar) - vermutlich eine
-# Sicherheitssoftware, die viele Verbindungen als Angriff wertet (Vermutung).
+# Warum ein Archiv: Bis 18.11. ein scp je Ordner (dutzende Verbindungen). Danach brachen die
+# Verbindungen vom PC zum Mac ab (Port 22 Timeout, vom Pi weiter erreichbar). Ein Archiv mit
+# wenigen Verbindungen, bei Bedarf ueber den Pi (-Via), umgeht das.
 
 param(
     [switch]$NpzOnly,
