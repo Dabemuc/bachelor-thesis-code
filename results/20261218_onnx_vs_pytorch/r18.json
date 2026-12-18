@@ -1,0 +1,16 @@
+{
+ "run": "20261116-205906_roosevelt_resnet18_fp32_imagenet",
+ "onnx": "resnet18.onnx",
+ "onnx_sha256": "1cfe2538e1da6dc19ad3b94dec8248b8b06591274018a96d17a29c4877329add",
+ "ort": "1.23.2",
+ "n": 5000,
+ "max_abs": 2.956390380859375e-05,
+ "mean_abs": 1.7367830196235445e-06,
+ "p99_per_image_max": 1.71661376953125e-05,
+ "max_rel_to_logit_range": 2.4981436581583694e-06,
+ "top1_agree": 1.0,
+ "top1_disagree_n": 0,
+ "top5_set_agree": 1.0,
+ "ref_logit_absmax": 39.9909782409668,
+ "seconds": 124.8
+}

@@ -1,0 +1,16 @@
+{
+ "run": "20261116-212123_roosevelt_mobilenet_v3_large_fp32_imagenet",
+ "onnx": "mobilenet_v3_large.onnx",
+ "onnx_sha256": "2de29806600b74e3fa18bcaeb560e92505198ce17db78da019c2128741f57063",
+ "ort": "1.23.2",
+ "n": 5000,
+ "max_abs": 5.340576171875e-05,
+ "mean_abs": 5.019619948143372e-06,
+ "p99_per_image_max": 3.4332275390625e-05,
+ "max_rel_to_logit_range": 3.6932804050593404e-06,
+ "top1_agree": 1.0,
+ "top1_disagree_n": 0,
+ "top5_set_agree": 1.0,
+ "ref_logit_absmax": 40.4339599609375,
+ "seconds": 67.1
+}
