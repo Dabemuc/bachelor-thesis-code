@@ -15,7 +15,7 @@ end_node_names:                   # wie resnet18_int8.yaml (AP0, 23.09.2026)
 normalize_on_chip: true
 optimization_level: 2
 model_script:
-  - "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[output_layer2])"
+  - "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[fc1])"
 warmup_iters: 50
 repeats: 1
 save_features: true

@@ -6,7 +6,7 @@
 
 Quelle ist artifacts/<name>/compile.log: Der DFC gibt beim Training je Ziel eine Kennzahl
 „_distill_loss_<Schicht>“ aus (hailo_model_optimization/acceleras/model/distiller.py).
-Configs mit „ftlogits“ müssen genau output_layer2 (Logits) zeigen, sonst Exit-Code 1. Das ist nötig,
+Configs mit „ftlogits“ müssen genau die Logit-Schicht zeigen (ResNet18 fc1, MobileNetV3 fc18), sonst Exit-Code 1. Das ist nötig,
 weil der DFC bei unbekanntem Schichtnamen nur warnt und wieder die Voreinstellung verwendet.
 Liest nur, ändert nichts.
 """
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGITS = {"resnet18": "fc1", "mobilenet_v3_large": "fc18"}
 pattern = sys.argv[1] if len(sys.argv) > 1 else ""
 bad = n = 0
 for d in sorted((ROOT / "artifacts").glob("*_k[0-9][0-9]")):
@@ -33,8 +34,9 @@ for d in sorted((ROOT / "artifacts").glob("*_k[0-9][0-9]")):
     miss = "could not be found in scope" in t or "were found in the hn" in t
     status = ""
     if "ftlogits" in d.name:
-        ok = targets == {"output_layer2"} and not miss
-        status = "OK" if ok else "FEHLER: erwartet genau output_layer2"
+        want = LOGITS.get(d.name.split("_int8_")[0])
+        ok = targets == {want} and not miss
+        status = "OK" if ok else f"FEHLER: erwartet genau {want}"
         bad += not ok
     print(f"{d.name}\tZiele: {', '.join(sorted(targets)) or 'nicht im Log'}\tBilder: {'/'.join(size) or '?'}\t{status}")
 print(f"\n{n} Compile-Ordner geprüft, {bad} Problem(e)")

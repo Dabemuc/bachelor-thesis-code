@@ -5,8 +5,9 @@
 
 Hintergrund (22.12.2026): Das Finetuning des DFC nimmt ohne Angabe alle Endknoten als Ziel
 (hailo_model_optimization/algorithms/finetune/qft.py, get_default_loss_layers). Im Kern sind das
-Logits UND Feature-Map, also auch die CAM-Schicht. Hier zählen nur die Logits (output_layer2,
-in beiden Modellen laut checks.json der Kern-Emulatorläufe). Die Feature-Map bleibt Ausgang.
+Logits UND Feature-Map, also auch die CAM-Schicht; bestätigt an den Compile-Logs aller 20
+Kern-Compiles (ResNet18: conv20 + fc1, MobileNetV3: conv31 + fc18). Hier zählt nur die
+Logit-Schicht. Die Feature-Map bleibt Ausgang.
 
 Jede Config ist identisch zur Kern-Config bis auf name, hef, model_script und notes; das wird geprüft.
 """
@@ -16,13 +17,14 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = ["resnet18", "mobilenet_v3_large"]
+MODELS = {"resnet18": "fc1", "mobilenet_v3_large": "fc18"}  # Logit-Schicht laut Kern-Logs
 K = 5
-SCRIPT = "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[output_layer2])"
+SCRIPT = "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[{layer}])"
 
 out = ROOT / "configs" / "ftlogits"
 out.mkdir(parents=True, exist_ok=True)
-for model in MODELS:
+for model, layer in MODELS.items():
+    script = SCRIPT.format(layer=layer)
     for k in range(1, K + 1):
         src = ROOT / "configs" / "kern" / f"{model}_int8_lvl2_k{k:02d}.yaml"
         s = src.read_text(encoding="utf-8")
@@ -32,7 +34,7 @@ for model in MODELS:
         for pat, rep in [
             (r"^name: .*\n", f"name: {n}\n"),
             (r"^hef: .*\n", f"hef: {n}/{model}.hef\n"),
-            (r"^optimization_level: 2\n", f'optimization_level: 2\nmodel_script:\n  - "{SCRIPT}"\n'),
+            (r"^optimization_level: 2\n", f'optimization_level: 2\nmodel_script:\n  - "{script}"\n'),
             (r"^notes: .*\n?", f'notes: "Zusatztest (explorativ): Finetune-Ziel nur Logits, Compile {k}/{K}"\n'),
         ]:
             b, cnt = re.subn(pat, lambda _m, r=rep: r, b, flags=re.M)
