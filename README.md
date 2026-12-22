@@ -109,6 +109,7 @@ Notebooks in `notebooks/`, in dieser Reihenfolge; die erste Zelle gibt Code-Stan
 | `05_tf3_ausgabe_fokus` | Accuracy und Zusammenhang Ausgabe ↔ Fokus |
 | `06_robustheit` | Hauptaussagen aus `02` mit anderen Maßen und Regeln |
 | `07_abbildungen` | Druckfertige Abbildungen für die Arbeit (keine neue Auswertung) |
+| `08_nebenbefunde` | Zusatzfragen aus dem Schreiben (explorativ) |
 
 Der Auswertungsplan wurde vor Sichtung der Daten festgeschrieben: `docs/auswertungsplan_kern_2026-11-24.md`,
 Git-Tag `auswertungsplan-v1`.
