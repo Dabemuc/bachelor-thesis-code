@@ -8,6 +8,7 @@
 # (5000 Bilder ≈ 3 GB): Teilmenge in Blöcken à 2500, volle Liste à 3000 (teilt die FP32-Blöcke à 6000).
 # Fertige Blöcke werden übersprungen → nach Abbruch neu starten.
 # Voraussetzung: git pull (FP32-Run-Ordner mit predictions.csv), Bilder unter data/images/.
+# Andere Config-Ordner: CONFIG_DIR=configs/ftlogits bash scripts/emu_kern.sh … (Default configs/kern)
 set -u
 cd "$(dirname "$0")/.."
 mode="${1:?subset|full}"
@@ -38,7 +39,7 @@ run_block() {  # cfg name subset offset limit target_offset
   fi
 }
 
-for cfg in configs/kern/*_k[0-9][0-9].yaml; do
+for cfg in "${CONFIG_DIR:-configs/kern}"/*_k[0-9][0-9].yaml; do
   [[ -n "$pattern" && "$cfg" != *"$pattern"* ]] && continue
   name=$(basename "$cfg" .yaml)
   if [[ "$mode" == subset ]]; then

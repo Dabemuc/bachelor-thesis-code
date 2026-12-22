@@ -1,0 +1,22 @@
+# Zusatztest Finetune-Ziel, Compile 1 von 5 – erzeugt mit scripts/make_ftlogits_configs.py.
+# Identisch zu configs/kern/mobilenet_v3_large_int8_lvl2_k01.yaml, aber das Finetuning (Stufe 2) hat nur die Logits als Ziel.
+# Nach dem Compile prüfen: python3 scripts/check_finetune_targets.py
+name: mobilenet_v3_large_int8_lvl2_ftlogits_k01
+model: mobilenet_v3_large
+precision: int8
+subset: imagenet_eval_48000.txt
+calib_subset: imagenet_calib_2000_seed1.txt
+calib_size: 1024
+onnx: onnx/mobilenet_v3_large.onnx
+hef: mobilenet_v3_large_int8_lvl2_ftlogits_k01/mobilenet_v3_large.hef
+end_node_names:
+  - "/features/features.16/features.16.2/Mul"
+  - "/classifier/classifier.3/Gemm"
+normalize_on_chip: true
+optimization_level: 2
+model_script:
+  - "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[output_layer2])"
+warmup_iters: 50
+repeats: 1
+save_features: true
+notes: "Zusatztest (explorativ): Finetune-Ziel nur Logits, Compile 1/5"
