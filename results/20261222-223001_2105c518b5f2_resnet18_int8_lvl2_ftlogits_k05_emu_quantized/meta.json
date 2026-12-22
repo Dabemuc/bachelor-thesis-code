@@ -1,0 +1,77 @@
+{
+  "started": "2026-12-22T22:30:02",
+  "host": "2105c518b5f2",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "git": {
+    "commit": "51ccef304d2425ed7a85b831a26dfcaf25411985",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "packages": {
+    "numpy": "1.26.4",
+    "torch": null,
+    "onnx": "1.16.0",
+    "hailort": null,
+    "hailo-dataflow-compiler": "3.33.1"
+  },
+  "config": {
+    "name": "resnet18_int8_lvl2_ftlogits_k05",
+    "model": "resnet18",
+    "precision": "int8",
+    "subset": "imagenet_eval_strat5000_seed2.txt",
+    "onnx": "onnx/resnet18.onnx",
+    "hef": "resnet18_int8_lvl2_ftlogits_k05/resnet18.hef",
+    "end_node_names": [
+      "/layer4/layer4.1/relu_1/Relu",
+      "/fc/Gemm"
+    ],
+    "normalize_on_chip": true,
+    "calib_subset": "imagenet_calib_2000_seed1.txt",
+    "calib_size": 1024,
+    "optimization_level": 2,
+    "model_script": [
+      "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[fc1])"
+    ],
+    "from_har": null,
+    "warmup_iters": 50,
+    "repeats": 1,
+    "save_features": true,
+    "notes": "Zusatztest (explorativ): Finetune-Ziel nur Logits, Compile 5/5"
+  },
+  "n_images": 2500,
+  "offset": 2500,
+  "role": "emulator",
+  "emulator_context": "sdk_quantized",
+  "har": {
+    "path": "/work/artifacts/resnet18_int8_lvl2_ftlogits_k05/resnet18_quantized.har",
+    "sha256": "309ffa2eda43db43c23aeefdeee135d4d8e10e4f6a4945012b31da1d6d8ad10f"
+  },
+  "hef": {
+    "path": "/work/artifacts/resnet18_int8_lvl2_ftlogits_k05/resnet18.hef",
+    "sha256": "062962b101ca8f58bc51180c850aade8c177b83d7910000c80dabe785cf6cbad",
+    "compile_meta": {
+      "created": "2026-12-22T17:33:35",
+      "hw_arch": "hailo8",
+      "model_script": [
+        "normalization1 = normalization([123.675, 116.28, 103.53], [58.395, 57.120000000000005, 57.375])",
+        "model_optimization_flavor(optimization_level=2)",
+        "post_quantization_optimization(finetune, policy=enabled, loss_layer_names=[fc1])"
+      ],
+      "calib_n": null,
+      "calib_array_n": 1024,
+      "onnx_sha256": "1cfe2538e1da6dc19ad3b94dec8248b8b06591274018a96d17a29c4877329add",
+      "hef_sha256": "062962b101ca8f58bc51180c850aade8c177b83d7910000c80dabe785cf6cbad",
+      "git": {
+        "commit": "51ccef304d2425ed7a85b831a26dfcaf25411985",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "from_har": null,
+      "from_har_sha256": null,
+      "dfc_version": "3.33.1"
+    }
+  },
+  "target_run": "results/20261116-205906_roosevelt_resnet18_fp32_imagenet"
+}
