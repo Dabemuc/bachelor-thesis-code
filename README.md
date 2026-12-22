@@ -110,6 +110,8 @@ Notebooks in `notebooks/`, in dieser Reihenfolge; die erste Zelle gibt Code-Stan
 | `06_robustheit` | Hauptaussagen aus `02` mit anderen Maßen und Regeln |
 | `07_abbildungen` | Druckfertige Abbildungen für die Arbeit (keine neue Auswertung) |
 | `08_nebenbefunde` | Zusatzfragen aus dem Schreiben (explorativ) |
+| `09_doppelte_compiles` | Doppelte Compiles im Kern, Ergebnisse ohne Doppel (explorativ) |
+| `10_finetune_ziel` | E5: Finetuning nur auf den Logits gegen Kern (explorativ) |
 
 Der Auswertungsplan wurde vor Sichtung der Daten festgeschrieben: `docs/auswertungsplan_kern_2026-11-24.md`,
 Git-Tag `auswertungsplan-v1`.
