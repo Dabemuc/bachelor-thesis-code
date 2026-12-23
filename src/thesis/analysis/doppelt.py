@@ -7,7 +7,9 @@ wiederholt. Statistik unverändert aus ``stats`` (Pigeonhole-SE, Schätzwert ± 
 
 from __future__ import annotations
 
+import hashlib
 import json
+import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -32,6 +34,64 @@ def gruppen(model: str, prefix: str, k: int = 10, cache: Path = kern.CACHE_DIR) 
         else:
             out.append((d, [i]))
     return [g for _, g in out]
+
+
+ROHDATEN = {"Logits": "logits.npz", "Feature-Maps": "features.npz", "Gradienten": "gradients.npz"}
+
+
+def _sha_block(path: str) -> dict:
+    """SHA-256 der entpackten Arrays (samt Bild-IDs) eines Laufs, stückweise gelesen."""
+    out = {}
+    for name, datei in ROHDATEN.items():
+        f = Path(path) / datei
+        if not f.exists():                               # der Chip liefert keine Gradienten
+            continue
+        h = hashlib.sha256()
+        with zipfile.ZipFile(f) as z:
+            for array in sorted(z.namelist()):
+                h.update(array.encode())
+                with z.open(array) as strom:
+                    while stueck := strom.read(1 << 22):
+                        h.update(stueck)
+        out[name] = h.hexdigest()
+    return out
+
+
+def rohdaten_hashes(inv: pd.DataFrame, datei: Path, n_jobs: int = 4) -> pd.DataFrame:
+    """Eine Zeile je Lauf × Rohdatenart mit SHA-256; vorhandene Datei wird geladen.
+
+    ``inv`` braucht die Spalten satz, model, quelle, k, offset, n, run, path.
+    """
+    datei = Path(datei)
+    if not datei.exists():
+        with ProcessPoolExecutor(n_jobs) as ex:
+            hashes = list(ex.map(_sha_block, inv.path))
+        keys = ("satz", "model", "quelle", "k", "offset", "n", "run")
+        rows = [{**{q: r[q] for q in keys}, "daten": name, "sha256": sha}
+                for r, h in zip(inv.to_dict("records"), hashes) for name, sha in h.items()]
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        datei.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    r = pd.DataFrame(json.loads(datei.read_text(encoding="utf-8")))
+    if set(r.run) != set(inv.run):
+        raise ValueError(f"{datei} passt nicht zum Inventar, bitte löschen und neu rechnen")
+    return r
+
+
+def bitgleiche_gruppen(r: pd.DataFrame) -> pd.DataFrame:
+    """Compiles mit in allen Blöcken gleichen Hashes, je Satz × Modell × Quelle × Rohdatenart."""
+    rows = []
+    for key, g in r.groupby(["satz", "model", "quelle", "daten"], sort=False):
+        je = {int(k): tuple(d.sort_values("offset")[["offset", "n", "sha256"]].itertuples(index=False, name=None))
+              for k, d in g.groupby("k")}
+        if len({tuple(b[:2] for b in v) for v in je.values()}) != 1:
+            raise ValueError(f"{key}: Blockeinteilung unterscheidet sich zwischen den Compiles")
+        gruppen_: dict[tuple, list[int]] = {}
+        for k, v in je.items():
+            gruppen_.setdefault(v, []).append(k)
+        rows.append({**dict(zip(("satz", "model", "quelle", "daten"), key)), "Bilder": int(sum(b[1] for b in next(iter(je.values())))),
+                     "Compiles": len(je), "verschiedene": len(gruppen_),
+                     "bitgleich": [x for x in gruppen_.values() if len(x) > 1] or "–"})
+    return pd.DataFrame(rows)
 
 
 def ohne(E: np.ndarray, S: np.ndarray, raus: list[int]) -> tuple[np.ndarray, np.ndarray]:
