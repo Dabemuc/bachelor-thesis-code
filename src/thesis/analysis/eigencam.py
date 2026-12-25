@@ -19,11 +19,16 @@ from ..common.config import IMAGE_SIZE
 _EPS = 1e-8
 
 
-def first_pc_projection(features_hwk: np.ndarray) -> np.ndarray:
-    """[H, W, K] → [H, W]: Projektion auf die erste Hauptkomponente."""
+def first_pc_projection(features_hwk: np.ndarray, center: bool = True) -> np.ndarray:
+    """[H, W, K] → [H, W]: Projektion auf die erste Hauptkomponente.
+
+    ``center=True`` (Hauptauswertung) zieht vor der SVD je Kanal den Mittelwert ab, wie bei einer
+    Hauptkomponentenanalyse üblich. ``center=False`` zerlegt die Feature-Map direkt, wie Muhammad &
+    Yeasin 2020, Gl. 2–3 (nur Sensitivitätsanalyse, Notebook ``11_eigencam_zentrierung``).
+    """
     h, w, k = features_hwk.shape
     x = features_hwk.reshape(h * w, k).astype(np.float64)
-    xc = x - x.mean(axis=0, keepdims=True)
+    xc = x - x.mean(axis=0, keepdims=True) if center else x
     _u, _s, vt = np.linalg.svd(xc, full_matrices=False)
     proj = xc @ vt[0]
     # deterministische Orientierung: Region hoher Aktivierungsenergie = heiß
