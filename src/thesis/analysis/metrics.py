@@ -98,9 +98,9 @@ def topk_iou(ref: np.ndarray, q: np.ndarray, frac: float = TOPK_FRACTION) -> flo
 def align_to_reference(reference: np.ndarray, cam: np.ndarray) -> tuple[np.ndarray, bool]:
     """Vorzeichen der Eigen-CAM-Hauptkomponente an der Referenz ausrichten.
 
-    Im Kern nur noch für die Sensitivitätsanalyse (Auswertungsplan Abschn. 8, 24.11.2026):
-    Die Hauptauswertung nutzt die referenzfreie Orientierung aus ``first_pc_projection``,
-    weil die Ausrichtung an FP32 die Ähnlichkeit zu FP32 systematisch erhöht.
+    Die Hauptauswertung richtet die zunächst anhand der Aktivierungsenergie
+    orientierten Karten zusätzlich an FP32 aus (Auswertungsplan, Abschn. 12).
+    Die Sensitivitätsanalyse verzichtet auf diesen zweiten Schritt.
 
     Für eine auf [0, 1] normierte Karte ist die vorzeichen-gespiegelte Projektion
     genau ``1 - cam``. Rückgabe: (ausgerichtete Karte, wurde gespiegelt).
