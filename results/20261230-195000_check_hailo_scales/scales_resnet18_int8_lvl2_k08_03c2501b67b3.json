@@ -1,0 +1,1043 @@
+{
+  "har": "artifacts/resnet18_int8_lvl2_k08/resnet18_quantized.har",
+  "sha256": "03c2501b67b3d730122dda032e526560c46d668007f585d6ca4d572167261c16",
+  "layers": {
+    "resnet18/input_layer1": {
+      "kind": "HailoInputLayer",
+      "output_scales": [
+        {
+          "shape": [
+            3
+          ],
+          "minimum": 1.0,
+          "maximum": 1.0,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ]
+    },
+    "resnet18/normalization1": {
+      "kind": "HailoNormalization",
+      "output_scales": [
+        {
+          "shape": [
+            3
+          ],
+          "minimum": 0.017598344013094902,
+          "maximum": 0.019130434840917587,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 117.0,
+          "maximum": 117.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": true,
+      "kernel_scale": {
+        "shape": [
+          3,
+          1
+        ],
+        "minimum": 0.00013802411558572203,
+        "maximum": 0.0001500403304817155,
+        "varying_axes": [
+          0
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv1": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.0045525189489126205,
+          "maximum": 0.03779066726565361,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          3,
+          64
+        ],
+        "minimum": 0.0004148615407757461,
+        "maximum": 0.003743596374988556,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/maxpool1": {
+      "kind": "HailoMaxPool",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.0045525189489126205,
+          "maximum": 0.03779066726565361,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ]
+    },
+    "resnet18/conv2": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.005082973279058933,
+          "maximum": 0.014810957945883274,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          64
+        ],
+        "minimum": 0.000628021894954145,
+        "maximum": 0.015190528705716133,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv3": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.005451596807688475,
+          "maximum": 0.04525395482778549,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          64
+        ],
+        "minimum": 0.0007315405528061092,
+        "maximum": 0.01769442670047283,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv4": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.00509223435074091,
+          "maximum": 0.01424019318073988,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          64
+        ],
+        "minimum": 0.0007142747053876519,
+        "maximum": 0.016580801457166672,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv5": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            64
+          ],
+          "minimum": 0.0072821336798369884,
+          "maximum": 0.060449324548244476,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          64
+        ],
+        "minimum": 0.0011333890724927187,
+        "maximum": 0.02630990743637085,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv6": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            128
+          ],
+          "minimum": 0.0043688067235052586,
+          "maximum": 0.011255145072937012,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          128
+        ],
+        "minimum": 0.00042016166844405234,
+        "maximum": 0.008985402062535286,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv7": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            128
+          ],
+          "minimum": 0.007469614502042532,
+          "maximum": 0.04214772582054138,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 96.0,
+          "maximum": 96.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          64,
+          128
+        ],
+        "minimum": 0.0007730554789304733,
+        "maximum": 0.036209240555763245,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv8": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            128
+          ],
+          "minimum": 0.005931755527853966,
+          "maximum": 0.033470269292593,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          128,
+          128
+        ],
+        "minimum": 0.0013067893451079726,
+        "maximum": 0.018996333703398705,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv9": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            128
+          ],
+          "minimum": 0.005128379911184311,
+          "maximum": 0.01616918109357357,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          128,
+          128
+        ],
+        "minimum": 0.0005429962184280157,
+        "maximum": 0.009660076349973679,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv10": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            128
+          ],
+          "minimum": 0.008918666280806065,
+          "maximum": 0.05032408609986305,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          128,
+          128
+        ],
+        "minimum": 0.000981575227342546,
+        "maximum": 0.017462540417909622,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv11": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            256
+          ],
+          "minimum": 0.0035756854340434074,
+          "maximum": 0.015789905562996864,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          128,
+          256
+        ],
+        "minimum": 0.00035832321736961603,
+        "maximum": 0.008928348310291767,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv12": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            256
+          ],
+          "minimum": 0.0025857819709926844,
+          "maximum": 0.015320231206715107,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 139.0,
+          "maximum": 139.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          128,
+          256
+        ],
+        "minimum": 0.00022031416301615536,
+        "maximum": 0.0073653231374919415,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv13": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            256
+          ],
+          "minimum": 0.004160165786743164,
+          "maximum": 0.024648135527968407,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          256,
+          256
+        ],
+        "minimum": 0.0007598239462822676,
+        "maximum": 0.019879555329680443,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv14": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            256
+          ],
+          "minimum": 0.002808792283758521,
+          "maximum": 0.016510622575879097,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          256,
+          256
+        ],
+        "minimum": 0.00026995240477845073,
+        "maximum": 0.009401658549904823,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv15": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            256
+          ],
+          "minimum": 0.00565655343234539,
+          "maximum": 0.033513929694890976,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          256,
+          256
+        ],
+        "minimum": 0.0009605850791558623,
+        "maximum": 0.03345439210534096,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv16": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.002122325822710991,
+          "maximum": 0.010717079043388367,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          256,
+          512
+        ],
+        "minimum": 0.0002584821486379951,
+        "maximum": 0.007733363192528486,
+        "varying_axes": [
+          0,
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv17": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.02481095679104328,
+          "maximum": 0.02481095679104328,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 125.0,
+          "maximum": 125.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          256,
+          512
+        ],
+        "minimum": 0.002699828241020441,
+        "maximum": 0.01599593460559845,
+        "varying_axes": [
+          0
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv18": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.028691664338111877,
+          "maximum": 0.028691664338111877,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          512,
+          512
+        ],
+        "minimum": 0.0072509972378611565,
+        "maximum": 0.03661525994539261,
+        "varying_axes": [
+          0
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv19": {
+      "kind": "HailoConv",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.0018809882458299398,
+          "maximum": 0.009799949824810028,
+          "varying_axes": [
+            0
+          ]
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          512,
+          512
+        ],
+        "minimum": 0.0004776654241140932,
+        "maximum": 0.0024886371102184057,
+        "varying_axes": [
+          1
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/conv20": {
+      "kind": "HailoConvAdd",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.16656479239463806,
+          "maximum": 0.16656479239463806,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          512,
+          512
+        ],
+        "minimum": 0.0192240159958601,
+        "maximum": 0.10015713423490524,
+        "varying_axes": [
+          0
+        ]
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/avgpool1": {
+      "kind": "HailoAvgPool",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.05281510576605797,
+          "maximum": 0.05281510576605797,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ]
+    },
+    "resnet18/fc1": {
+      "kind": "HailoDense",
+      "output_scales": [
+        {
+          "shape": [
+            1000
+          ],
+          "minimum": 0.14724887907505035,
+          "maximum": 0.14724887907505035,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 67.0,
+          "maximum": 67.0,
+          "varying_axes": []
+        }
+      ],
+      "op": "ConvStrippedOp",
+      "depthwise": false,
+      "kernel_scale": {
+        "shape": [
+          512,
+          1000
+        ],
+        "minimum": 0.005636763293296099,
+        "maximum": 0.005636763293296099,
+        "varying_axes": []
+      },
+      "zp_kernel": {
+        "shape": [],
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "varying_axes": []
+      }
+    },
+    "resnet18/output_layer1": {
+      "kind": "HailoOutputLayer",
+      "output_scales": [
+        {
+          "shape": [
+            512
+          ],
+          "minimum": 0.16656479239463806,
+          "maximum": 0.16656479239463806,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": -0.0,
+          "maximum": -0.0,
+          "varying_axes": []
+        }
+      ]
+    },
+    "resnet18/output_layer2": {
+      "kind": "HailoOutputLayer",
+      "output_scales": [
+        {
+          "shape": [
+            1000
+          ],
+          "minimum": 0.14724887907505035,
+          "maximum": 0.14724887907505035,
+          "varying_axes": []
+        }
+      ],
+      "output_zero_points": [
+        {
+          "shape": [],
+          "minimum": 67.0,
+          "maximum": 67.0,
+          "varying_axes": []
+        }
+      ]
+    }
+  }
+}
